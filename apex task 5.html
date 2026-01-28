@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SmartExpense Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --primary:#16a085;
+  --dark:#1e272e;
+  --light:#f5f6fa;
+}
+
+*{
+  box-sizing:border-box;
+  font-family:Segoe UI, Arial, sans-serif;
+}
+
+body{
+  margin:0;
+  background:var(--light);
+}
+
+/* ---------- AUTH ---------- */
+.auth{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.auth-box{
+  background:white;
+  padding:2rem;
+  width:340px;
+  border-radius:12px;
+  box-shadow:0 15px 35px rgba(0,0,0,0.15);
+}
+
+.auth-box h2{
+  text-align:center;
+  color:var(--primary);
+}
+
+.auth-box input, .auth-box button{
+  width:100%;
+  padding:0.75rem;
+  margin-top:0.8rem;
+}
+
+.auth-box button{
+  background:var(--primary);
+  border:none;
+  color:white;
+  cursor:pointer;
+}
+
+.link{
+  text-align:center;
+  margin-top:1rem;
+  color:#555;
+  cursor:pointer;
+}
+
+/* ---------- APP ---------- */
+#app{display:none;}
+
+.layout{
+  display:flex;
+  height:100vh;
+}
+
+/* Sidebar */
+.sidebar{
+  width:250px;
+  background:var(--dark);
+  color:white;
+  padding:1.2rem;
+}
+
+.sidebar h3{
+  text-align:center;
+  margin-bottom:1.5rem;
+}
+
+.sidebar button{
+  width:100%;
+  padding:0.7rem;
+  margin-bottom:0.6rem;
+  background:#2f3640;
+  border:none;
+  color:white;
+  cursor:pointer;
+}
+
+.sidebar button:hover{
+  background:var(--primary);
+}
+
+/* Main */
+.main{
+  flex:1;
+  padding:2rem;
+  position:relative;
+}
+
+/* ₹ watermark */
+.main::before{
+  content:"₹";
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-size:260px;
+  color:rgba(0,0,0,0.04);
+  font-weight:bold;
+  pointer-events:none;
+}
+
+/* Card */
+.card{
+  background:white;
+  padding:1.8rem;
+  border-radius:14px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.1);
+  max-width:500px;
+  position:relative;
+  z-index:1;
+}
+
+.card h2{
+  color:var(--primary);
+}
+
+/* Inputs */
+select, input{
+  width:100%;
+  padding:0.6rem;
+  margin-top:0.5rem;
+}
+
+button.primary{
+  margin-top:1rem;
+  width:100%;
+  padding:0.7rem;
+  background:var(--primary);
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+
+/* Total Display */
+.total{
+  margin-top:1.5rem;
+  padding:1.2rem;
+  text-align:center;
+  background:#ecf9f6;
+  border-radius:12px;
+}
+
+.total h1{
+  margin:0;
+  color:var(--primary);
+  font-size:2.2rem;
+}
+
+.hidden{display:none;}
+
+/* Responsive */
+@media(max-width:768px){
+  .layout{flex-direction:column;}
+  .sidebar{width:100%;display:flex;flex-wrap:wrap;}
+  .sidebar button{width:48%;margin:1%;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="auth" id="loginPage">
+  <div class="auth-box">
+    <h2>Login</h2>
+    <input placeholder="Email">
+    <input type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <div class="link" onclick="showSignup()">Create account</div>
+  </div>
+</div>
+
+<!-- SIGNUP -->
+<div class="auth" id="signupPage" style="display:none;">
+  <div class="auth-box">
+    <h2>Sign Up</h2>
+    <input placeholder="Email">
+    <input type="password">
+    <button onclick="showLogin()">Sign Up</button>
+    <div class="link" onclick="showLogin()">Back to login</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="layout">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <h3>SmartExpense</h3>
+      <button onclick="openCategory('Food')">🍔 Food</button>
+      <button onclick="openCategory('Shelter')">🏠 Shelter</button>
+      <button onclick="openCategory('Needs')">🛒 Needs</button>
+      <button onclick="openCategory('Savings')">💰 Savings</button>
+      <button onclick="openCategory('Others')">📦 Others</button>
+      <button onclick="logout()">Logout</button>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+      <div class="card">
+
+        <h2 id="title">Monthly Expense Tracker</h2>
+
+        <label>Select Month</label>
+        <select id="month">
+          <option>January</option><option>February</option>
+          <option>March</option><option>April</option>
+          <option>May</option><option>June</option>
+          <option>July</option><option>August</option>
+          <option>September</option><option>October</option>
+          <option>November</option><option>December</option>
+        </select>
+
+        <!-- Dynamic Input -->
+        <div id="entry" class="hidden">
+          <label id="catLabel"></label>
+          <input type="number" id="amountInput" placeholder="Enter amount">
+          <button class="primary" onclick="saveExpense()">Save</button>
+        </div>
+
+        <!-- Monthly Total -->
+        <div class="total" id="totalBox">
+          <p>Total Monthly Expense</p>
+          <h1>₹ <span id="total">0</span></h1>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let selectedCategory = "";
+let expenses = {};
+
+function login(){
+  loginPage.style.display="none";
+  app.style.display="block";
+}
+
+function logout(){
+  location.reload();
+}
+
+function showSignup(){
+  loginPage.style.display="none";
+  signupPage.style.display="flex";
+}
+
+function showLogin(){
+  signupPage.style.display="none";
+  loginPage.style.display="flex";
+}
+
+function openCategory(cat){
+  selectedCategory = cat;
+  entry.classList.remove("hidden");
+  catLabel.innerText = cat + " Expense (₹)";
+  amountInput.value = "";
+}
+
+function saveExpense(){
+  const m = month.value;
+  const val = +amountInput.value || 0;
+
+  if(!expenses[m]) expenses[m] = {};
+  expenses[m][selectedCategory] = val;
+
+  updateTotal();
+}
+
+function updateTotal(){
+  const m = month.value;
+  let sum = 0;
+
+  if(expenses[m]){
+    for(let c in expenses[m]){
+      sum += expenses[m][c];
+    }
+  }
+  total.innerText = sum;
+}
+</script>
+
+</body>
+</html>
+
+
